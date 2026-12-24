@@ -44,6 +44,16 @@ Free chord-edition scores: [https://lackadaisicalperfection.com/scores/](https:/
 - [David and his Piano on Facebook](https://www.facebook.com/pianoincolors)
 - [David Rivera on Instagram](https://www.instagram.com/pianodavid1492/)
 - [Newest album: Lackadaisical Perfection](https://lackadaisicalperfection.com/)
+- [All eight albums by David Rivera, machine-readable](https://lackadaisicalperfection.com/catalog.json)
+
+## Other albums
+- [Lackadaisical Perfection](https://lackadaisicalperfection.com/)
+- [Piano Reveries and Phantasies](https://pianoreveries.com/)
+- [Piano In Colors](https://pianoincolors.com/)
+- [Melodic Subtlety](https://melodicsubtlety.com/)
+- [Tantalizing Proof](https://tantalizingproof.com/)
+- [Smitten with the Muses](https://smittenwiththemuses.com/)
+- [Where In The World Is Diane](https://whereintheworldisdiane.com/)
 
 ## Optional
 - [Newsletter](https://lackadaisicalperfection.com/subscribe/)
