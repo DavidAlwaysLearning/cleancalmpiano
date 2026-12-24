@@ -73,6 +73,106 @@
       }
     } catch (err) {}
   }, true);
+
+  /* Spotify, Apple Music, and Amazon Music taps. Capture phase; never preventDefault,
+     so the store or app still opens. Names look like spotify-stormless-sea.
+     Referrer is the current page path, matching score-download referrers. */
+  function storePrefix(host) {
+    if (host === "open.spotify.com") return "spotify";
+    if (host === "music.apple.com") return "apple";
+    if (host === "music.amazon.com") return "amazon";
+    return "";
+  }
+
+  function kebabCase(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/['\u2019]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function genericStoreSlug(slug) {
+    return !slug || /^(listen-on-)?(spotify|apple|amazon|apple-music|amazon-music)$/.test(slug);
+  }
+
+  function stripListenLabel(text) {
+    return String(text || "").replace(/^\s*listen on\s+/i, "").replace(/\s+/g, " ").trim();
+  }
+
+  function trackListName(a) {
+    if (!a.closest) return "";
+    var list = a.closest(".tracks");
+    var li = a.closest("li");
+    if (!list || !li || !list.contains(li)) return "";
+    var clone = li.cloneNode(true);
+    var extras = clone.querySelectorAll(".stores");
+    for (var i = 0; i < extras.length; i++) {
+      if (extras[i].parentNode) extras[i].parentNode.removeChild(extras[i]);
+    }
+    return (clone.textContent || "").replace(/\s+/g, " ").replace(/\s*\d+:\d+\s*$/, "").trim();
+  }
+
+  function storeSlug(a, url) {
+    var fromTrack = kebabCase(trackListName(a));
+    if (fromTrack) return fromTrack;
+
+    var fromAria = kebabCase(stripListenLabel(a.getAttribute("aria-label") || ""));
+    if (fromAria && !genericStoreSlug(fromAria)) return fromAria;
+
+    var path = (url.pathname || "").toLowerCase();
+    if (/\/artists?\//.test(path)) return "artist";
+
+    var fromText = kebabCase(stripListenLabel(a.textContent || ""));
+    if (fromText && !genericStoreSlug(fromText)) return fromText;
+
+    var img = a.querySelector ? a.querySelector("img[alt]") : null;
+    var fromAlt = kebabCase(stripListenLabel(img ? img.getAttribute("alt") : ""));
+    if (fromAlt && !genericStoreSlug(fromAlt)) return fromAlt;
+
+    var appleName = path.match(/\/album\/([^\/]+)\//);
+    if (appleName && appleName[1] && !/^\d+$/.test(appleName[1])) {
+      var appleSlug = kebabCase(decodeURIComponent(appleName[1]));
+      if (appleSlug) return appleSlug;
+    }
+
+    var heading = document.querySelector("h1");
+    var fromHeading = kebabCase(heading ? heading.textContent : "");
+    if (fromHeading) return fromHeading;
+
+    return "album";
+  }
+
+  function countStoreTap(event) {
+    if (event.type === "auxclick") {
+      if (event.button !== 1) return;
+    } else if (event.button !== 0) {
+      return;
+    }
+    var a = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    if (!a) return;
+    var url;
+    try { url = new URL(a.getAttribute("href"), location.href); } catch (err) { return; }
+    var host = url.hostname.toLowerCase().replace(/^www\./, "");
+    var prefix = storePrefix(host);
+    if (!prefix) return;
+    var slug = storeSlug(a, url);
+    if (!slug) return;
+    var name = prefix + "-" + slug;
+    try {
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({
+          path: name,
+          title: name,
+          referrer: window.location.pathname,
+          event: true
+        });
+      }
+    } catch (err) {}
+  }
+
+  document.addEventListener("click", countStoreTap, true);
+  document.addEventListener("auxclick", countStoreTap, true);
 })();
 
 /* Site menu. Same destinations on every page: About, Scores, Subscribe, then the eight albums.
