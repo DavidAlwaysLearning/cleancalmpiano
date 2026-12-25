@@ -269,13 +269,22 @@
   var albumsList = document.createElement("ul");
   albumsList.setAttribute("role", "list");
 
+  function isHomePage() {
+    var path = (location.pathname || "/").replace(/index\.html$/i, "");
+    return path === "/" || path === "";
+  }
+
   albums.forEach(function (album) {
     var item = document.createElement("li");
-    var here = album.host === hereHost;
+    var onThisAlbum = album.host === hereHost;
+    /* "You're here" only on this album's homepage. On a song page the same album is a link back to "/". */
+    var here = onThisAlbum && isHomePage();
     var row = document.createElement(here ? "div" : "a");
     if (here) {
       row.className = "is-here";
       row.setAttribute("aria-current", "page");
+    } else if (onThisAlbum) {
+      row.href = "/";
     } else {
       row.href = "https://" + album.host + "/";
       row.target = "_blank";
